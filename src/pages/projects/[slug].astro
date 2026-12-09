@@ -6,7 +6,8 @@ export async function getStaticPaths() {
   const projects = Object.values(
     await import.meta.glob('/src/content/projects/*/*.md', { eager: true })
   );
-  return projects.map((project: any) => {
+  // Projects with their own `page` (a static page in public/) get no Markdown page here.
+  return projects.filter((project: any) => !project.frontmatter.page).map((project: any) => {
     const slug = project.file.split('/').pop().replace('.md', '');
     return {
       params: { slug },

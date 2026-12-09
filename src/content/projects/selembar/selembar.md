@@ -1,6 +1,6 @@
 ---
 title: "Selembar"
-page: "/selembar/index.html"
+page: "/projects/selembar/"
 icon: "./icon1.webp"
 header: "./header.webp"
 year: "2026"

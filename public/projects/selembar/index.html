@@ -8,16 +8,10 @@
 <meta name="description" content="Selembar is a one-note app for iPhone. Write down an idea, pin it to your Lock Screen, and keep it in view until it's done.">
 <meta property="og:title" content="Selembar, a sheet for all our ideas · Owynn Kenli">
 <meta property="og:description" content="Write down an idea, pin it to your Lock Screen, and keep it in view until it's done.">
-<meta property="og:image" content="/selembar/assets/icon.png">
-<link rel="icon" href="/selembar/assets/icon.png">
-<link rel="apple-touch-icon" href="/selembar/assets/icon.png">
+<meta property="og:image" content="/projects/selembar/assets/icon.png">
+<link rel="icon" href="/projects/selembar/assets/icon.png">
+<link rel="apple-touch-icon" href="/projects/selembar/assets/icon.png">
 <style>
-  @font-face {
-    font-family: "Caveat";
-    src: url("/selembar/assets/Caveat-Regular.ttf") format("truetype");
-    font-display: swap;
-  }
-
   :root {
     color-scheme: light;
     --bg: #f4f3ef;
@@ -41,7 +35,7 @@
       linear-gradient(to bottom, #fff 0%, rgba(255, 255, 255, 0.85) 25%, rgba(255, 255, 255, 0) 75%),
       linear-gradient(to right, transparent 27px, rgba(235, 33, 92, 0.3) 27px, rgba(235, 33, 92, 0.3) 28px, transparent 28px),
       repeating-linear-gradient(to bottom, transparent 0 31px, rgba(41, 64, 158, 0.16) 31px 32px),
-      url("/selembar/assets/paper.png");
+      url("/projects/selembar/assets/paper.png");
     background-size: 100% 100vh, auto, auto, 256px 256px;
     background-repeat: no-repeat, repeat, repeat, repeat;
     background-color: var(--paper);
@@ -117,7 +111,7 @@
   .desk {
     position: relative;
     border-radius: 32px;
-    background: var(--desk) url("/selembar/assets/grain.png") repeat;
+    background: var(--desk) url("/projects/selembar/assets/grain.png") repeat;
     background-size: 256px 256px;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
     min-height: calc(100vh - 80px);
@@ -250,7 +244,7 @@
     background:
       linear-gradient(to right, transparent 21px, var(--margin) 21px, var(--margin) 22px, transparent 22px),
       linear-gradient(to bottom, transparent calc(100% - 1px), var(--rule) 0),
-      url("/selembar/assets/paper.png");
+      url("/projects/selembar/assets/paper.png");
     background-size: auto, 100% var(--line), 256px 256px;
     background-position: 0 0, 0 calc(var(--pad) + var(--nudge)), 0 0;
     background-color: var(--paper);
@@ -266,7 +260,7 @@
   .classic {
     background:
       linear-gradient(to bottom, rgba(255, 255, 255, 0.12), transparent 40%, transparent 65%, rgba(0, 0, 0, 0.18)),
-      #1b1a18 url("/selembar/assets/grain.png");
+      #1b1a18 url("/projects/selembar/assets/grain.png");
     background-size: auto, 128px;
     padding: 6px;
   }
@@ -401,7 +395,7 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
 <style>
   /* Site navbar, same as src/components/Navbar.astro */
   .site-nav { z-index: 10; position: fixed; top: 1rem; left: 1rem; display: flex; padding: .3rem .25rem; width: fit-content; gap: .3rem;
@@ -448,7 +442,7 @@
   </nav>
   <div class="page">
     <section class="intro">
-      <img class="icon" src="/selembar/assets/icon.png" alt="Selembar app icon">
+      <img class="icon" src="/projects/selembar/assets/icon.png" alt="Selembar app icon">
 
       <h1>A sheet<br><span class="hand">for all our ideas.</span></h1>
 
@@ -467,19 +461,19 @@
       <div class="screens" id="screens">
         <div class="screen" id="note">
           <div>
-            <div class="phone"><img src="/selembar/assets/screen-rest.png" alt="Selembar's main screen: one sheet of ruled paper on a dark desk, with Delete, Archive and Pin buttons"></div>
+            <div class="phone"><img src="/projects/selembar/assets/screen-rest.png" alt="Selembar's main screen: one sheet of ruled paper on a dark desk, with Delete, Archive and Pin buttons"></div>
             <p class="caption">Capture your ideas, uninterrupted.</p>
           </div>
         </div>
         <div class="screen" id="appearance">
           <div>
-            <div class="phone"><img src="/selembar/assets/screen-appear.png" alt="The Appearance screen, with ink colours, fonts and paper styles"></div>
+            <div class="phone"><img src="/projects/selembar/assets/screen-appear.png" alt="The Appearance screen, with ink colours, fonts and paper styles"></div>
             <p class="caption">Make it yours.</p>
           </div>
         </div>
         <div class="screen" id="about">
           <div>
-            <div class="phone"><img src="/selembar/assets/screen-about.png" alt="The About screen, with the tip jar"></div>
+            <div class="phone"><img src="/projects/selembar/assets/screen-about.png" alt="The About screen, with the tip jar"></div>
             <p class="caption">Made with care.</p>
           </div>
         </div>
@@ -512,7 +506,7 @@
           <figcaption class="label">Lock Screen · Glass</figcaption>
         </figure>
         <figure class="sticker s-pin">
-          <div class="chip pin"><img src="/selembar/assets/pin.png" alt="">Pin</div>
+          <div class="chip pin"><img src="/projects/selembar/assets/pin.png" alt="">Pin</div>
         </figure>
       </div>
     </section>

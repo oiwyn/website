@@ -26,7 +26,7 @@ const tagColors: Record<string, string> = {
       : null;
     const icon: any = iconPath ? icons[iconPath] : null;
     return (
-    <a href={`/projects/${slug}`}>
+    <a href={project.frontmatter.page ?? `/projects/${slug}`} data-astro-reload={project.frontmatter.page ? true : undefined}>
       <div>
         {icon && <img src={icon.default.src} alt={project.frontmatter.title} />}
         <h3 class={project.frontmatter.lang === 'ja' || project.frontmatter.lang === 'zh' ? 'cjk' : ''}>

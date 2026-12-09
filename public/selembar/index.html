@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Selembar, a sheet for all our ideas · Owynn Kenli</title>
+<meta name="description" content="Selembar is a one-note app for iPhone. Write down an idea, pin it to your Lock Screen, and keep it in view until it's done.">
+<meta property="og:title" content="Selembar, a sheet for all our ideas · Owynn Kenli">
+<meta property="og:description" content="Write down an idea, pin it to your Lock Screen, and keep it in view until it's done.">
+<meta property="og:image" content="/selembar/assets/icon.png">
+<link rel="icon" href="/selembar/assets/icon.png">
+<link rel="apple-touch-icon" href="/selembar/assets/icon.png">
+<style>
+  @font-face {
+    font-family: "Caveat";
+    src: url("/selembar/assets/Caveat-Regular.ttf") format("truetype");
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: light;
+    --bg: #f4f3ef;
+    --text: #1c1b19;
+    --muted: #6d6a63;
+    --hairline: rgba(28, 27, 25, 0.12);
+    --paper: #fafaf7;
+    --ink: #2b2926;
+    --rule: rgba(41, 64, 158, 0.55);
+    --margin: rgba(235, 33, 92, 0.75);
+    --crimson: #c8243f;
+    --blue: #1f6fe0;
+    --desk: #141312;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    /* The page as a Selembar sheet: ruled lines and a red margin on cream paper, under a white
+       wash that fades out from the top, so the lines appear further down. */
+    background:
+      linear-gradient(to bottom, #fff 0%, rgba(255, 255, 255, 0.85) 25%, rgba(255, 255, 255, 0) 75%),
+      linear-gradient(to right, transparent 27px, rgba(235, 33, 92, 0.3) 27px, rgba(235, 33, 92, 0.3) 28px, transparent 28px),
+      repeating-linear-gradient(to bottom, transparent 0 31px, rgba(41, 64, 158, 0.16) 31px 32px),
+      url("/selembar/assets/paper.png");
+    background-size: 100% 100vh, auto, auto, 256px 256px;
+    background-repeat: no-repeat, repeat, repeat, repeat;
+    background-color: var(--paper);
+    color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+
+  /* ---------- Layout: intro on the left, the app on the right ---------- */
+  .page {
+    display: grid;
+    grid-template-columns: minmax(320px, 440px) 1fr;
+    gap: 40px;
+    min-height: 100vh;
+    padding: 40px;
+  }
+  .intro {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    min-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+  }
+  .icon {
+    width: 76px; height: 76px;
+    border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(44px, 5.4vw, 72px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+  }
+  .lede {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.45;
+    color: var(--muted);
+    max-width: 30ch;
+  }
+  .get {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .store { display: inline-block; line-height: 0; }
+
+  /* A soft white haze behind the intro text and badge, so the ruled lines fade out under them. */
+  .intro h1, .lede, .byline, .store {
+    width: fit-content;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 0 40px 36px rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  .store img { height: 53px; width: auto; }
+  .byline {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .byline a { text-decoration-color: var(--hairline); text-underline-offset: 3px; }
+
+  /* ---------- The desk: the app's dark grain, with phones and paper on it ---------- */
+  .desk {
+    position: relative;
+    border-radius: 32px;
+    background: var(--desk) url("/selembar/assets/grain.png") repeat;
+    background-size: 256px 256px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    min-height: calc(100vh - 80px);
+    overflow: hidden;
+  }
+  .screens {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+  .screens::-webkit-scrollbar { display: none; }
+  .screen {
+    height: 100%;
+    min-height: 560px;
+    scroll-snap-align: center;
+    display: grid;
+    place-items: center;
+    padding: 48px 0;
+  }
+  .screen > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .phone {
+    position: relative;
+    /* Sized by height, so it always fits the desk with room for its caption. */
+    height: min(640px, calc(100vh - 220px));
+    min-height: 420px;
+    aspect-ratio: 552 / 1200;
+    border-radius: 50px;
+    padding: 9px;
+    background: linear-gradient(145deg, #3a3936, #1b1a18 40%, #2c2b28);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.07),
+      0 30px 60px rgba(0, 0, 0, 0.55),
+      0 8px 18px rgba(0, 0, 0, 0.45);
+  }
+  .phone img {
+    display: block;
+    width: 100%; height: 100%;
+    border-radius: 42px;
+    background: #000;
+  }
+  .caption {
+    margin-top: 22px;
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(250, 250, 247, 0.72);
+    text-align: center;
+  }
+
+  .dots {
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 5;
+  }
+  .dots a {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.28);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .dots a.on { background: #fafaf7; transform: scale(1.25); }
+
+  /* ---------- Paper stickers floating on the desk ---------- */
+  /* Two columns either side of the phone, with the same gap between every item:
+     widgets on the left, Lock Screen cards on the right, each in Classic and Glass. */
+  .stack {
+    position: absolute;
+    top: 0; bottom: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 40px;
+    pointer-events: none;
+  }
+  .stack-left  { left: 6%;  align-items: center; }
+  .stack-right { right: 6%; align-items: center; }
+
+  .sticker {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    /* Each card is set down at its own angle and offset, then drifts on its own slow cycle. */
+    transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--tilt, 0deg));
+    animation: float var(--t, 8s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  @keyframes float {
+    0%, 100% { translate: 0 0; rotate: 0deg; }
+    33% { translate: 3px -9px; rotate: 1.2deg; }
+    66% { translate: -3px -4px; rotate: -0.8deg; }
+  }
+  .s-wc  { --tilt: -5deg;  --dx: -14px; --dy: 6px;   --t: 8.5s; --delay: -1s; }
+  .s-wg  { --tilt: 3.5deg; --dx: 18px;  --dy: -4px;  --t: 9.5s; --delay: -4s; }
+  .s-lc  { --tilt: 2.5deg; --dx: 16px;  --dy: -8px;  --t: 9s;   --delay: -2.5s; }
+  .s-lg  { --tilt: -3deg;  --dx: -18px; --dy: 4px;   --t: 10s;  --delay: -6s; }
+  .s-pin { --tilt: -7deg;  --dx: 22px;  --dy: 6px;   --t: 7.5s; --delay: -3s; }
+  @media (prefers-reduced-motion: reduce) {
+    .sticker { animation: none; }
+  }
+  .label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: rgba(250, 250, 247, 0.6);
+    white-space: nowrap;
+  }
+
+  /* Ruled paper: cream texture, navy lines, red margin. Text sits on the rules. */
+  /* Everything follows the font size: the line height, the top padding and the rules, so the
+     handwriting sits on the lines at every size. */
+  .ruled {
+    --line: 1.24em;
+    --pad: 0.2em;
+    --nudge: -0.18em; /* puts each rule just under the baseline */
+    padding-top: var(--pad);
+    line-height: var(--line);
+    background:
+      linear-gradient(to right, transparent 21px, var(--margin) 21px, var(--margin) 22px, transparent 22px),
+      linear-gradient(to bottom, transparent calc(100% - 1px), var(--rule) 0),
+      url("/selembar/assets/paper.png");
+    background-size: auto, 100% var(--line), 256px 256px;
+    background-position: 0 0, 0 calc(var(--pad) + var(--nudge)), 0 0;
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+  .hand-note {
+    font-family: "Caveat", cursive;
+    font-size: 21px;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 -0.6px 0.4px rgba(0, 0, 0, 0.2);
+  }
+
+  /* The two frames. Classic: the desk's dark grain with a soft sheen. Glass: a thin clear frame. */
+  .classic {
+    background:
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.12), transparent 40%, transparent 65%, rgba(0, 0, 0, 0.18)),
+      #1b1a18 url("/selembar/assets/grain.png");
+    background-size: auto, 128px;
+    padding: 6px;
+  }
+  .glass {
+    background: rgba(255, 255, 255, 0.16);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 14px 30px rgba(0, 0, 0, 0.45);
+    padding: 3px;
+  }
+  .classic { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5); }
+  .classic .ruled {
+    /* A light torn edge all round, as in the app. */
+    clip-path: polygon(0 1%, 12% 0, 25% 1.2%, 38% 0, 51% 1%, 64% 0, 77% 1.1%, 90% 0, 100% 1%,
+      99.4% 15%, 100% 30%, 99.3% 45%, 100% 60%, 99.4% 75%, 100% 90%, 99.5% 100%,
+      88% 99%, 75% 100%, 62% 98.9%, 49% 100%, 36% 99%, 23% 100%, 10% 99.1%, 0 100%,
+      0.6% 85%, 0 70%, 0.7% 55%, 0 40%, 0.6% 25%, 0 10%);
+  }
+  .glass .ruled { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.12); }
+
+  /* Home Screen widget */
+  .widget {
+    width: 140px; height: 140px;
+    border-radius: 26px;
+  }
+  .widget .ruled {
+    width: 100%; height: 100%;
+    padding-left: 30px; padding-right: 10px;
+  }
+  .widget.classic .ruled { border-radius: 20px; }
+  .widget.glass .ruled { border-radius: 23px; }
+
+  /* Lock Screen card */
+  .lock {
+    width: 250px;
+    border-radius: 22px;
+  }
+  .lock .ruled {
+    position: relative;
+    padding-left: 32px; padding-right: 64px; padding-bottom: 0.3em;
+  }
+  .lock.classic .ruled { border-radius: 16px; }
+  .lock.glass .ruled { border-radius: 19px; }
+  .lock .time {
+    position: absolute;
+    top: 10px; right: 14px;
+    font: 600 13px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: rgba(43, 41, 38, 0.5);
+  }
+
+  /* Glass chips */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font: 500 15px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #f2f0ea;
+    background: rgba(60, 58, 54, 0.72);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 24px rgba(0, 0, 0, 0.45);
+  }
+  .chip b { color: #4a9bff; font-weight: 600; }
+  .pin {
+    height: 48px;
+    padding: 0 20px 0 16px;
+    background: rgba(31, 111, 224, 0.55);
+    font-weight: 600;
+  }
+  /* The app's own tilted pin, drawn in the chip's text colour. */
+  .pin img {
+    width: 18px; height: 18px;
+    filter: invert(1);
+  }
+
+  /* ---------- Narrower screens ---------- */
+  /* Mid widths: smaller cards, chips tucked away. */
+  @media (max-width: 1400px) {
+    .stack { gap: 30px; }
+    .stack-left { left: 4%; }
+    .stack-right { right: 4%; }
+    .widget { width: 116px; height: 116px; border-radius: 22px; }
+    .widget.classic .ruled { border-radius: 16px; }
+    .widget.glass .ruled { border-radius: 19px; }
+    .widget .ruled { padding-left: 28px; padding-right: 8px; }
+    .lock { width: 210px; }
+    .hand-note { font-size: 19px; }
+    .stack-right .chip { display: none; }
+  }
+  /* Narrow desks: the columns would cover the phone, so the four cards sit in its corners,
+     slightly over its edge, one style per corner. */
+  @media (max-width: 1180px) {
+    .stack { display: contents; }
+    .sticker { position: absolute; z-index: 4; pointer-events: none; }
+    .label { display: none; }
+    /* In the corners, keep the angles but drop the sideways offsets so nothing meets the edge. */
+    .sticker { --dx: 0px; --dy: 0px; }
+    .s-wc { top: 4%; left: 4%; }
+    .s-wg { bottom: 4%; left: 6%; }
+    .s-lc { top: 4%; right: 4%; }
+    .s-lg { bottom: 4%; right: 4%; }
+    .widget { width: 104px; height: 104px; }
+    .lock { width: 200px; }
+    .lock .ruled { padding-left: 30px; padding-right: 50px; }
+    .lock .time { font-size: 11px; right: 10px; }
+    .hand-note { font-size: 16px; }
+    .caption { display: none; }
+  }
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; padding: 24px 16px; gap: 28px; }
+    .intro { position: static; min-height: 0; padding-top: 24px; }
+    .desk { min-height: 0; height: 720px; }
+    .phone { height: 560px; min-height: 0; }
+    .caption { display: none; }
+    .dots { right: 12px; }
+  }
+  @media (max-width: 420px) {
+    .desk { height: 640px; border-radius: 24px; }
+    .phone { height: 480px; border-radius: 42px; padding: 7px; }
+    .phone img { border-radius: 36px; }
+    .widget { width: 92px; height: 92px; border-radius: 20px; }
+    .widget .ruled { padding-left: 26px; padding-right: 6px; }
+    .lock { width: 160px; }
+    .lock .ruled { padding-left: 28px; padding-right: 50px; }
+    .lock .time { font-size: 11px; right: 10px; }
+    .hand-note { font-size: 15px; }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+<style>
+  /* Site navbar, same as src/components/Navbar.astro */
+  .site-nav { z-index: 10; position: fixed; top: 1rem; left: 1rem; display: flex; padding: .3rem .25rem; width: fit-content; gap: .3rem;
+    font-family: 'Inter', sans-serif; font-size: 16px; line-height: normal; font-weight: 300; letter-spacing: -0.03em; -webkit-font-smoothing: auto;
+    border: 1px solid #e8e8e8; border-radius: .75rem; box-shadow: 0 2px 8px rgba(0,0,0,.08), 0 8px 32px rgba(0,0,0,.12);
+    align-items: center; color: #e5e5e5;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 80%, rgba(0,0,0,.05) 100%), rgba(255,255,255,.5);
+    backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); }
+  .site-nav .nav-links { display: flex; align-items: center; gap: .1rem; }
+  .site-nav a { text-decoration: none; color: #a2a2a2; padding: .3rem .5rem; transition: all ease-in-out .05s; }
+  .site-nav a.logo { opacity: .5; flex: 0; }
+  .site-nav a.logo:hover { opacity: 1; }
+  .site-nav a.active { font-weight: 400; color: #413780; }
+  .site-nav a.active::before { content: "You are @"; color: rgba(65,55,128,.25); margin-right: -0.2rem; }
+  .site-nav a:hover { background-color: #eee; border-radius: .5rem; box-shadow: 0 -1px 0 #ddd; }
+  .site-nav a:active { background-color: #e5e5e5; color: #717171; }
+  .site-nav .nav-home { position: relative; transition: all ease-in-out .05s; }
+  .site-nav .nav-home::after { content: attr(data-tooltip); position: absolute; top: calc(100% - .25rem); right: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 80%, rgba(0,0,0,.05) 100%), #fff; color: #999; font-size: .7rem;
+    padding: .25rem .5rem; border-radius: .5rem; border: 1px solid #ddd; white-space: nowrap; opacity: 0; pointer-events: none; }
+  .site-nav .nav-home:hover::after { opacity: 1; }
+  @media (max-width: 900px) {
+    .page { padding-top: 72px; }
+  }
+  @media (max-width: 768px) {
+    .site-nav { width: calc(100% - 2rem); justify-content: space-between; left: 50%; transform: translateX(-50%); }
+    .site-nav a { flex: 1; text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="nav-logo">
+      <a href="/" class="logo" aria-label="Home">
+<svg width="19" height="11" viewBox="0 0 22 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 6.4751C0 1.99234 3.27823 0 6.6333 0C9.96275 0 13.241 1.99234 13.241 6.4751C13.241 11.0077 9.98837 13 6.6333 13C3.27823 12.9751 0 11.0077 0 6.4751ZM9.86031 6.4751C9.86031 4.1341 8.50292 2.73946 6.60769 2.73946C4.71246 2.73946 3.38068 4.1092 3.38068 6.4751C3.38068 8.841 4.73807 10.2356 6.6333 10.2356C8.55414 10.2107 9.86031 8.81609 9.86031 6.4751Z" fill="#949391"/>
+<path d="M14.1374 8.06896V4.90613C14.1374 4.65708 14.2398 4.43295 14.4191 4.30842L21.2829 0.199229C21.6158 -4.32266e-06 22 0.32375 22 0.796931V2.66475C22 2.91379 21.8976 3.13793 21.7183 3.26245L17.39 5.90229C17.0058 6.12643 17.0058 6.84865 17.39 7.07279L21.7183 9.73754C21.8976 9.83716 22 10.0613 22 10.3352V12.2031C22 12.6762 21.6158 13 21.2829 12.8008L14.4447 8.66666C14.2654 8.54214 14.1374 8.318 14.1374 8.06896Z" fill="#949391"/>
+</svg>
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="/" class="active nav-home" data-tooltip="Go back to Home">Selembar</a>
+    </div>
+  </nav>
+  <div class="page">
+    <section class="intro">
+      <img class="icon" src="/selembar/assets/icon.png" alt="Selembar app icon">
+
+      <h1>A sheet<br><span class="hand">for all our ideas.</span></h1>
+
+      <p class="lede">Write down an idea, pin it to your Lock Screen, and keep it in view until it's done.</p>
+
+      <div class="get">
+        <a class="store" href="https://apps.apple.com/app/id6838606297">
+          <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" width="159" height="53">
+        </a>
+      </div>
+
+      <p class="byline">Try Selembar now, it's free!<br>Designed and built by <a href="https://owynnkenli.com">Owynn</a>.</p>
+    </section>
+
+    <section class="desk" aria-label="Selembar on iPhone">
+      <div class="screens" id="screens">
+        <div class="screen" id="note">
+          <div>
+            <div class="phone"><img src="/selembar/assets/screen-rest.png" alt="Selembar's main screen: one sheet of ruled paper on a dark desk, with Delete, Archive and Pin buttons"></div>
+            <p class="caption">Capture your ideas, uninterrupted.</p>
+          </div>
+        </div>
+        <div class="screen" id="appearance">
+          <div>
+            <div class="phone"><img src="/selembar/assets/screen-appear.png" alt="The Appearance screen, with ink colours, fonts and paper styles"></div>
+            <p class="caption">Make it yours.</p>
+          </div>
+        </div>
+        <div class="screen" id="about">
+          <div>
+            <div class="phone"><img src="/selembar/assets/screen-about.png" alt="The About screen, with the tip jar"></div>
+            <p class="caption">Made with care.</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="dots" aria-label="Screens">
+        <a href="#note" class="on" aria-label="Main screen"></a>
+        <a href="#appearance" aria-label="Appearance"></a>
+        <a href="#about" aria-label="About"></a>
+      </nav>
+
+      <div class="stack stack-left" aria-hidden="true">
+        <figure class="sticker s-wc">
+          <div class="widget classic"><div class="ruled hand-note">call mum after lunch</div></div>
+          <figcaption class="label">Widget · Classic</figcaption>
+        </figure>
+        <figure class="sticker s-wg">
+          <div class="widget glass"><div class="ruled hand-note">buy oat milk</div></div>
+          <figcaption class="label">Widget · Glass</figcaption>
+        </figure>
+      </div>
+
+      <div class="stack stack-right" aria-hidden="true">
+        <figure class="sticker s-lc">
+          <div class="lock classic"><div class="ruled hand-note">water the plants<span class="time">0:35:12</span></div></div>
+          <figcaption class="label">Lock Screen · Classic</figcaption>
+        </figure>
+        <figure class="sticker s-lg">
+          <div class="lock glass"><div class="ruled hand-note">one more thing: breathe.<span class="time">2:59:41</span></div></div>
+          <figcaption class="label">Lock Screen · Glass</figcaption>
+        </figure>
+        <figure class="sticker s-pin">
+          <div class="chip pin"><img src="/selembar/assets/pin.png" alt="">Pin</div>
+        </figure>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+  // Light up the dot for the screen in view.
+  (function () {
+    const scroller = document.getElementById("screens");
+    const dots = Array.from(document.querySelectorAll(".dots a"));
+    if (!scroller || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        dots.forEach((d) => d.classList.toggle("on", d.getAttribute("href") === "#" + e.target.id));
+      });
+    }, { root: scroller, threshold: 0.6 });
+    scroller.querySelectorAll(".screen").forEach((s) => io.observe(s));
+    // Scroll inside the desk rather than jumping the whole page.
+    dots.forEach((d) => d.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      const target = document.querySelector(d.getAttribute("href"));
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      scroller.scrollTo({ top: target.offsetTop, behavior: reduce ? "auto" : "smooth" });
+    }));
+  })();
+</script>
+</body>
+</html>

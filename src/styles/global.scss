@@ -15,3 +15,13 @@ body {
 main {
   flex: 1;
 }
+
+::view-transition-old(site-nav),
+::view-transition-new(site-nav) {
+  width: auto;
+  height: 100%;
+}
+
+::view-transition-group(site-nav) {
+  z-index: 100;
+}

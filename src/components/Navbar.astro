@@ -4,7 +4,7 @@ const currentPath = Astro.url.pathname;
 import logo from '../assets/ok_logo.svg?raw';
 ---
 <div class="container">
-    <nav>
+    <nav transition:name="site-nav">
         <div class="nav-logo">
             <a href="/" class="logo">
                 <Fragment set:html={logo} />

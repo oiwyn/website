@@ -441,6 +441,10 @@ try {
   .site-nav .lang-icon { display: grid; place-items: center; width: 1.2rem; height: 1.2rem;
     font-family: 'Inter', "Hiragino Sans", "PingFang TC", "Noto Sans JP", "Noto Sans TC", sans-serif; font-size: .68rem; font-weight: 400; line-height: 1; letter-spacing: 0; }
   .site-nav .lang-switch a.current { color: #413780; background: rgba(65,55,128,.09); }
+  @media (max-width: 768px), (pointer: coarse) {
+    .site-nav .lang-switch { padding: 3px; gap: 2px; }
+    .site-nav .lang-icon { width: 1.9rem; height: 1.9rem; font-size: .8rem; }
+  }
   @media (max-width: 768px) {
     .site-nav .nav-links { flex: 1; justify-content: flex-end; }
     .site-nav .nav-links > .nav-home { flex: 0 0 auto; }

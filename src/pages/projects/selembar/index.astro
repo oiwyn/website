@@ -432,19 +432,15 @@ try {
 
   ::view-transition-old(site-nav), ::view-transition-new(site-nav) { width: auto; height: 100%; }
   ::view-transition-group(site-nav) { z-index: 100; }
-  .site-nav .lang-switch { display: flex; align-items: center; gap: 0; padding: 2px; margin-left: .15rem; border: 1px solid #e3e3e3; border-radius: .45rem; white-space: nowrap; }
+  .site-nav .lang-switch { display: flex; align-self: stretch; align-items: stretch; gap: 3px; padding: 2px; margin-right: .15rem; border: 1px solid #e3e3e3; border-radius: .5rem; white-space: nowrap; }
   .site-nav a { white-space: nowrap; }
   .p { display: inline-block; }
   html:lang(ja) body, html:lang(zh-Hant) body { line-break: strict; }
   .site-nav .lang-switch a { display: flex; align-items: center; padding: 0; border-radius: .3rem; box-shadow: none; }
   .site-nav .lang-switch a:hover { background-color: #eee; box-shadow: none; border-radius: .3rem; }
-  .site-nav .lang-icon { display: grid; place-items: center; width: 1.2rem; height: 1.2rem;
+  .site-nav .lang-icon { display: grid; place-items: center; width: 1.4rem; height: 100%;
     font-family: 'Inter', "Hiragino Sans", "PingFang TC", "Noto Sans JP", "Noto Sans TC", sans-serif; font-size: .68rem; font-weight: 400; line-height: 1; letter-spacing: 0; }
   .site-nav .lang-switch a.current { color: #413780; background: rgba(65,55,128,.09); }
-  @media (max-width: 768px), (pointer: coarse) {
-    .site-nav .lang-switch { padding: 3px; gap: 2px; }
-    .site-nav .lang-icon { width: 1.9rem; height: 1.9rem; font-size: .8rem; }
-  }
   @media (max-width: 768px) {
     .site-nav .nav-links { flex: 1; justify-content: flex-end; }
     .site-nav .nav-links > .nav-home { flex: 0 0 auto; }
@@ -477,12 +473,12 @@ try {
       </a>
     </div>
     <div class="nav-links">
-      <a href="/" class="active nav-home" data-tooltip="Go back to Home" data-i18n-tooltip="navHome"> Selembar </a>
       <div class="lang-switch" role="group" aria-label="Language">
         <a href="?lang=en" data-lang="en" lang="en" aria-label="English" title="English"><span class="lang-icon" aria-hidden="true">A</span></a>
         <a href="?lang=ja" data-lang="ja" lang="ja" aria-label="日本語" title="日本語"><span class="lang-icon" aria-hidden="true">あ</span></a>
         <a href="?lang=zh-Hant" data-lang="zh-Hant" lang="zh-Hant" aria-label="繁體中文" title="繁體中文"><span class="lang-icon" aria-hidden="true">繁</span></a>
       </div>
+      <a href="/" class="active nav-home" data-tooltip="Go back to Home" data-i18n-tooltip="navHome"> Selembar </a>
     </div>
   </nav>
   <div class="page">
